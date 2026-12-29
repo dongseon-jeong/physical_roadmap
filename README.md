@@ -332,7 +332,7 @@ flowchart TD
 | 02 | simulation sample : 차동구동 로봇 | nav2, moveit, ros2, isaacsim |
 | 03 | simulation sample : 바이패달로봇 강화학습 | microduck, kbot, mujoco, mjlab, isaaclab |
 | 04 | simulation sample : 로봇암 모방학습 | lerobot, so101 |
-| 05 | simulation sample : 휴머노이드 모션 강화학습 | sapience, unitree , kimodo, andy, proto motion |
+| 05 | simulation sample : 휴머노이드 모션 강화학습 | sapiens, unitree , kimodo, andy, proto motion |
 | 06 | Sim2Real 기초 | fusion, 설계, 모터 세팅, 모터 제어, 통신, urdf |
 | 07 | 소프트웨어엔지니어의 로드맵 : 모방학습 데이터 처리 | 전처리, 리타겟팅, VR |
 | 08 | 소프트웨어엔지니어의 로드맵 : 로봇앱 개발 | 모니터링, 컨트롤, 학습관리 |

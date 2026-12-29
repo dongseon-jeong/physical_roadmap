@@ -7,13 +7,15 @@
 로봇은 Turtlebot Waffle로 한다.
 ```
 
+### 최종 결과 확인
+[![Agent 실행 영상](../image/agent.png)](../image/agent.webm)
+
+
 |필요 스킬|참고 자료|
 |---|---|
-|IsaacSim|공식 페이지 설명 참고|
-|Isaac ROS|공식 페이지 설명 참고|
-|ROS2|도서 추천|
-|MoveIt|도서 추천|
-|Nav2|도서 추천|
+|IsaacSim|[공식 페이지 설명 참고](https://docs.isaacsim.omniverse.nvidia.com/6.0.0/index.html)|
+|Isaac ROS|[공식 페이지 설명 참고](https://docs.isaacsim.omniverse.nvidia.com/6.0.1/nvidia_isaac_ros/isaac_ros_tutorials.html)|
+|ROS2/MoveIt/Nav2|[도서 추천](https://product.kyobobook.co.kr/detail/S000061584862)|
 |OpenCV|이 예제에서는 큰 지식이 필요없음|
 
 ## 로봇의 종류
@@ -119,10 +121,10 @@ Rviz2 Web Viewer : http://192.168.45.29:6080/
 ROS2 컨테이너 터미널 접속 : brev 접속 시 ROS2 컨테이너로 바로 접속  
 
 ## IsaacSim 화면 설명
-![이미지1](./image/1.png)
+![이미지1](../image/1.png)
 
 ## Rviz2 화면 설명
-![이미지2](./image/2.png)
+![이미지2](../image/2.png)
 
 ## IsaacSim 환경 생성
 
@@ -139,7 +141,7 @@ runpy.run_path(
 ```
 스크립트를 실행하면 환경이 생성된다.
 
-![이미지3](./image/3.png)
+![이미지3](../image/3.png)
 
 ## 실습로봇 구조 설명
 로보티즈의 다이나믹셀로 구성된 대표 연구용 로봇
@@ -181,7 +183,7 @@ ros2 run waffle_nav keys
 
 ros2 topic echo /cmd_vel_manual
 ```
-![drive](./image/drive.png)
+![drive](../image/drive.png)
 ## ROS 노드 개념 설명 및 토픽/메세지/액션립 등 설명
 ROS2 컨테이너 터미널 접속해 키보드 입력
 ```bash
@@ -203,7 +205,7 @@ ros2 topic list
 
 
 ## 카메라 체크 액션그래프 설명
-![camera](./image/camera.png)
+![camera](../image/camera.png)
 ```mermaid
 flowchart TD
     A[RGB Camera] --> B[RGB Image]
@@ -240,7 +242,7 @@ Add → By topic → /camera/image_raw → Image → OK
 
 ## 암 액션그래프 설명
 액션그래프
-![arm](./image/arm.png)
+![arm](../image/arm.png)
 ```mermaid
 flowchart TD
     A[ROS2 Container] -->|/arm_joint_command| B[ROS2 Subscribe Joint State]
@@ -326,7 +328,7 @@ sensor_msgs/msg/JointState \
 
 
 ## 그리퍼 체크 액션그래프 설명
-![gripper](./image/gripper.png)
+![gripper](../image/gripper.png)
 컨트롤 
 ```bash
 ros2 topic info /finger_command -v
@@ -347,7 +349,7 @@ sensor_msgs/msg/JointState \
 
 
 ## Nav2 slam 구현
-![odo](./image/odo.png)
+![odo](../image/odo.png)
 ```mermaid
 flowchart TD
     subgraph ISAAC["Isaac Sim"]
@@ -803,8 +805,8 @@ PY
 
 
 ### 엔드이펙터 이동
-![4](./image/4.png)
-![5](./image/5.png)
+![4](../image/4.png)
+![5](../image/5.png)
 <details>
   <summary>코드 보기</summary>
 
@@ -941,7 +943,7 @@ PY
 </details>
 
 ### 박스 잡기
-![6](./image/6.png)
+![6](../image/6.png)
 <details>
   <summary>코드 보기</summary>
 
@@ -1082,3 +1084,90 @@ finally:
 PY
 ```
 </details>
+
+
+## 에이전트 구동
+
+네비게이션 노드와 무브잇 노드를 실행 후 아래의 스크립트를 하나씩 실행해본다.
+위에서 구현한 작업들을 하나씩 실행하는 파이프라인으로 묶고, 실행 명령어는 자연어로 입력한다. 에이전트는 랭체인으로 간단히 구현하고 ROS패키지 안에 실행한다.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+ros2 launch waffle_nav arm.launch.py
+AGENT_FORCE_LLM=1 \
+ros2 run waffle_nav agent \
+"작업대1의 빨강색 큐브를 작업대2으로 옮겨줘"
+
+AGENT_FORCE_LLM=1 \
+ros2 run waffle_nav agent \
+"작업대1의 초록색 큐브를 작업대3으로 옮겨줘"
+
+AGENT_FORCE_LLM=1 \
+ros2 run waffle_nav agent \
+"작업대1에 있는 파란색 큐브를 작업대4로 이동시켜줘"
+
+
+AGENT_FORCE_LLM=1 \
+ros2 run waffle_nav agent \
+"작업대3의 초록색 큐브를 작업대1로 옮겨줘"
+
+AGENT_FORCE_LLM=1 \
+ros2 run waffle_nav agent \
+"작업대2의 빨간색 블록을 작업대1로 가져다줘"
+
+AGENT_FORCE_LLM=1 \
+ros2 run waffle_nav agent \
+"작업대4에 있는 파란색 큐브를 작업대1로 이동시켜줘"
+```
+
+
+
+현재 에이전트는 자연어 입력을 ros2 파이프라인 "ros2 run waffle_nav transfer green 0 2"로 변환하는 역할만 하고 있다. 그래서 오류발생 대응이나 중간에 이어서 작업하는 등이 구현되지 않는다.
+
+
+### 최종 플로우 예시
+```mermaid
+flowchart TD
+    A[사용자 자연어 명령] --> B[LangChain + Ollama]
+    B --> C[작업 계획 생성]
+    C --> D[Agent Executor]
+    D --> E[Tool 선택 및 실행]
+    E --> F[실행 결과 관찰]
+    F --> G{결과 판단}
+    G -->|성공| H[작업 상태 저장]
+    H --> I{전체 작업 완료?}
+    I -->|아니오| D
+    I -->|완료| J[사용자에게 결과 보고]
+    G -->|실패| K[복구 행동 판단]
+    K -->|재시도| E
+    K -->|위치 보정| L[회전 또는 후진]
+    L --> F
+    K -->|복구 불가능| M[현재 단계 저장 및 정지]
+    M -->|재개| D
+
+    style B fill:#dbeafe,color:#1e40af
+    style D fill:#dbeafe,color:#1e40af
+    style K fill:#fef3c7,color:#92400e
+    style J fill:#dcfce7,color:#166534
+    style M fill:#fee2e2,color:#991b1b
+```
+
+
+작업 프로세스를 에이전트가 생성해 하나씩 차례대로 실행하고 한단계 결과마다 결과를 판단하여 재실행이나 회전 등 알아서 실행하도록 하고 실패 시에도 실패 구간에서 알아서 재실행하는 등 에이전트가 툴을 호출하는 씩으로 구성하는 것은 숙제로 하고 강의을 끝낸다.
+
+
+
+## 부록. 전체 강의 로드맵
+
+| 강의 | 주제 | 주요 내용 |
+|---|---|---|
+| 01 | Physical AI Overview | 전체 구조, VLM, VLA, RL, Agent |
+| **02** | **simulation sample : 차동구동 로봇** | **nav2, moveit, ros2, isaacsim** |
+| 03 | simulation sample : 바이패달로봇 강화학습 | microduck, kbot, mujoco, mjlab, isaaclab |
+| 04 | simulation sample : 로봇암 모방학습 | lerobot, so101 |
+| 05 | simulation sample : 휴머노이드 모션 강화학습 | sapience, unitree , kimodo, andy, proto motion |
+| 06 | Sim2Real 기초 | fusion, 설계, 모터 세팅, 모터 제어, 통신, urdf |
+| 07 | 소프트웨어엔지니어의 로드맵 : 모방학습 데이터 처리 | 전처리, 리타겟팅, VR |
+| 08 | 소프트웨어엔지니어의 로드맵 : 로봇앱 개발 | 모니터링, 컨트롤, 학습관리 |
+| 09 | 소프트웨어엔지니어의 로드맵 : 센서 통신 / 비동기추론 | 최적화 |
+| 10 | 협동 로봇 | 미정 |

@@ -1,0 +1,56 @@
+x-base: &base
+  image: microduck-lab:${LAB_TAG:-local}
+  pull_policy: never
+  init: true
+  stop_grace_period: 45s
+
+x-gpu: &gpu
+  <<: *base
+  gpus: all
+  shm_size: 4gb
+  environment: &env
+    NVIDIA_DRIVER_CAPABILITIES: compute,utility,graphics
+    MUJOCO_GL: egl
+    WANDB_MODE: disabled
+    TASK: ${TASK:-Mjlab-Velocity-Flat-MicroDuck}
+  volumes:
+    - ./logs:/opt/duck/logs
+    - ./lessons:/lessons
+    - cache:/root/.cache
+
+services:
+  train:
+    <<: *gpu
+    profiles: [training]
+    build:
+      context: .
+      args:
+        RL_REF: ${RL_REF:-main}
+    environment:
+      <<: *env
+      NUM_ENVS: "${NUM_ENVS:-256}"
+      ITERATIONS: "${ITERATIONS:-100}"
+      SAVE_INTERVAL: "${SAVE_INTERVAL:-20}"
+      RUN_NAME: ${RUN_NAME:-class01}
+    command: [learn]
+
+  viewer:
+    <<: *gpu
+    profiles: [playback]
+    environment:
+      <<: *env
+      CHECKPOINT: ${CHECKPOINT:-latest}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${VISER_PORT:-8088}:8080"
+    command: [view]
+
+  tensorboard:
+    <<: *base
+    volumes:
+      - ./logs:/opt/duck/logs:ro
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${TB_PORT:-6006}:6006"
+    command: [tensorboard, --logdir, /opt/duck/logs, --host, 0.0.0.0, --port, "6006", --reload_interval, "5"]
+volumes:
+  cache:
+
